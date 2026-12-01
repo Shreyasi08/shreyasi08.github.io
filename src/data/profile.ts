@@ -36,7 +36,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     heading: 'LLM Tooling',
-    items: ['LangChain', 'LlamaIndex', 'RAGAS', 'LangSmith', 'Weaviate'],
+    items: ['LangChain', 'LlamaIndex', 'RAGAS', 'LangSmith', 'Weaviate', 'vLLM', 'TensorRT'],
   },
   {
     heading: 'Data',
@@ -44,7 +44,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     heading: 'Platforms',
-    items: ['AWS', 'Docker', 'Power BI', 'Java', 'R', 'TypeScript'],
+    items: ['AWS', 'Docker', 'Databricks', 'Go', 'gRPC', 'Power BI', 'Java', 'R', 'TypeScript'],
   },
 ];
 

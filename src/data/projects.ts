@@ -3,7 +3,9 @@ export type ProjectCategory =
   | 'Machine Learning'
   | 'Research / Publication'
   | 'Data Engineering'
-  | 'Graph Databases';
+  | 'Graph Databases'
+  | 'Distributed Systems'
+  | 'Experimentation / Causal Inference';
 
 export type ProjectLink = {
   label: string;
@@ -78,6 +80,135 @@ const projects: Project[] = [
     featured: true,
     links: [{ label: 'Paper (DOI)', url: 'https://doi.org/10.1007/978-981-97-9132-3_5' }],
     relatedSlugs: ['graph-rag-knowledge-graphs', 'elderly-health-monitoring'],
+  },
+  {
+    slug: 'voice-inference-lab',
+    title: 'Voice Inference Lab',
+    repoUrl: gh('Shreyasi08/voice-inference-lab'),
+    shortDescription:
+      'GPU inference lab for real-time voice AI: ONNX/TensorRT, vLLM serving, dynamic batching, and a streaming STT → LLM → TTS agent, all measured at p50/p95/p99.',
+    projectSummary:
+      'A hands-on GPU inference project for voice AI that benchmarks every stage — speech encoder, LLM serving, batching, and the full voice agent — by tail latency, because tail latency is what users feel in real-time voice.',
+    problem:
+      'Real-time voice agents chain speech-to-text, an LLM, and text-to-speech, so slow cold starts, poor batching, or GPU contention at any stage pushes time-to-first-audio past what feels conversational.',
+    approach:
+      'Exported the Whisper encoder to ONNX and compared PyTorch, ONNX Runtime, and TensorRT; load-tested vLLM serving Qwen2.5-1.5B; built an asyncio dynamic batcher under Poisson load; built a WebSocket voice agent (Whisper → vLLM → Kokoro TTS) with clause-level chunking; and profiled GPU traces with PyTorch Profiler and Nsight Systems. All runs were measured on an NVIDIA T4.',
+    impact:
+      'Turned voice-AI latency tuning into measured, reproducible results, with each optimization backed by saved result tables and a Colab notebook.',
+    bullets: [
+      'Cut Whisper encoder latency 4.8× (999 → 208 ms) with TensorRT tuning, and cold start from 152 s to 1.7 s with an engine cache.',
+      'Found the vLLM capacity knee between 16 and 32 concurrent requests — about 16 voice calls per T4 at TTFT p99 < 200 ms.',
+      'Halved voice-agent time to first audio (p50 1.32 → 0.68 s) using first-clause chunking, GPU TTS, and LLM warmup.',
+      'Measured a 2× TTS slowdown from GPU contention with the LLM (Kokoro p50 141 → 287 ms).',
+    ],
+    tech: ['Python', 'PyTorch', 'ONNX Runtime', 'TensorRT', 'vLLM', 'Whisper', 'Docker'],
+    category: 'AI / LLM Systems',
+    featured: true,
+    links: [
+      { label: 'Results', url: gh('Shreyasi08/voice-inference-lab/blob/main/RESULTS.md') },
+      { label: 'Colab Notebook', url: gh('Shreyasi08/voice-inference-lab/blob/main/notebooks/colab_t4_runs.ipynb') },
+    ],
+    relatedSlugs: ['graph-rag-knowledge-graphs', 'tritontube'],
+  },
+  {
+    slug: 'tritontube',
+    title: 'TritonTube — Distributed Video Hosting',
+    repoUrl: gh('Shreyasi08/TritonTube'),
+    shortDescription:
+      'Fault-tolerant video platform in Go with gRPC storage nodes, consistent hashing, MPEG-DASH streaming, and Raft-backed metadata via etcd.',
+    projectSummary:
+      'A distributed, scalable video hosting platform that stores and streams videos across independent storage nodes, rebalances data as the cluster changes, and keeps metadata available through node failures.',
+    problem:
+      'A single-server video host cannot scale storage or survive failures, and naive sharding moves too much data when nodes join or leave.',
+    approach:
+      'Built a Go web server and independent gRPC storage nodes, placed files on a SHA-256 consistent-hash ring with virtual nodes, transcoded uploads to 360p/720p MPEG-DASH with FFmpeg, and backed metadata with SQLite or a three-member etcd cluster using Raft. An admin CLI adds and removes nodes and migrates affected files with checksum verification.',
+    impact:
+      'Delivered a cluster that scales up and down without losing data and keeps serving metadata through a leader failure, verified by unit, integration, race, and end-to-end tests in CI.',
+    bullets: [
+      'Distributed video segments across storage nodes with SHA-256 consistent hashing, verifying placement of 15/15 files.',
+      'Migrated only affected files on node addition and removal, with SHA-256 checksums and playback verified after migration.',
+      'Kept metadata operations running through an etcd leader failure using Raft consensus, and failed safely on quorum loss.',
+      'Built adaptive MPEG-DASH streaming (360p/720p with audio) using FFmpeg and dash.js.',
+    ],
+    tech: ['Go', 'gRPC', 'Protocol Buffers', 'etcd', 'SQLite', 'FFmpeg', 'Docker'],
+    category: 'Distributed Systems',
+    featured: true,
+    links: [{ label: 'Design Doc', url: gh('Shreyasi08/TritonTube/blob/main/DESIGN.md') }],
+    relatedSlugs: ['voice-inference-lab', 'netflix-content-analytics'],
+  },
+  {
+    slug: 'adlift-causal-ads',
+    title: 'adlift — Causal Impact of AI Video Ads',
+    repoUrl: gh('Shreyasi08/adlift-causal-ads'),
+    shortDescription:
+      'Experimentation and causal-inference project measuring AI-generated video ad creatives with A/B tests, uplift modeling, and geo-rollout analysis. In progress.',
+    projectSummary:
+      'An end-to-end measurement story for a fictional ad platform deciding whether to launch AI-generated video creatives: experiment design, A/B testing, uplift modeling, and non-randomized causal inference, with every estimator validated against simulated ground truth.',
+    problem:
+      'Launch decisions for ad products need trustworthy effect estimates, but real platform data has no ground truth to check whether an estimator is actually right.',
+    approach:
+      'Simulates viewer, advertiser, and geo-rollout data with known treatment effects, then applies A/B testing, novelty and fatigue analysis, uplift and heterogeneous-effect models (EconML, CausalML, scikit-uplift), and DiD, synthetic control, and CausalImpact — plus the public Criteo Uplift dataset as a real-data case study. The platform and product are fictional; no Google or YouTube data is used.',
+    impact:
+      'Designed so every method is scored against ground truth before it informs a launch decision memo. (In progress: project setup complete.)',
+    bullets: [
+      'Designing a simulator with known ground truth so A/B, uplift, and causal estimators can be validated before use.',
+      'Planning uplift modeling on simulated data and the real Criteo Uplift dataset with Qini and AUUC evaluation.',
+      'Planning geo-rollout analysis with difference-in-differences, synthetic control, and CausalImpact.',
+    ],
+    tech: ['Python', 'EconML', 'CausalML', 'scikit-uplift', 'LightGBM', 'statsmodels'],
+    category: 'Experimentation / Causal Inference',
+    featured: false,
+    links: [{ label: 'PRD', url: gh('Shreyasi08/adlift-causal-ads/blob/main/PRD.md') }],
+    relatedSlugs: ['netflix-content-analytics'],
+  },
+  {
+    slug: 'lakebase-ai-support-app',
+    title: 'Lakebase-Powered AI Support App',
+    repoUrl: gh('Shreyasi08/ticketing-app'),
+    shortDescription:
+      'Support-ticketing web app deployed as a Databricks App, storing live ticket state in Lakebase (Databricks-managed Postgres).',
+    projectSummary:
+      'A ticketing application deployed on Databricks Apps that uses Lakebase for row-level, transactional application state rather than batch analytics tables.',
+    problem:
+      'Support tickets need fast individual inserts and updates, which analytics tables optimized for large batch queries handle poorly.',
+    approach:
+      'Built a Python web app with HTML templates and a SQL schema, deployed it as a Databricks App, and connected it to Lakebase through an OAuth service role configured in app.yaml.',
+    impact:
+      'Deployed a working app backed by an operational Postgres store inside the Databricks platform.',
+    bullets: [
+      'Built and deployed a support-ticketing app on Databricks Apps backed by Lakebase.',
+      'Configured OAuth service-role access between the Databricks App and Lakebase.',
+    ],
+    tech: ['Python', 'Databricks', 'Lakebase', 'PostgreSQL', 'SQL'],
+    category: 'Data Engineering',
+    featured: false,
+    links: [],
+    relatedSlugs: ['lakebase-api-sync-app'],
+  },
+  {
+    slug: 'lakebase-api-sync-app',
+    title: 'API → Lakebase Sync App',
+    repoUrl: gh('Shreyasi08/databricks-lakebase-app-day-1'),
+    shortDescription:
+      'Databricks App that syncs a large paginated API dataset into Lakebase in batches and serves it through a small Flask API.',
+    projectSummary:
+      'A Databricks App that pulls a large paginated dataset from the Massive API, writes it into Lakebase in batches, and exposes endpoints to trigger syncs and read records.',
+    problem:
+      'Pulling large paginated API datasets into an operational database needs batching, secure secret handling, and a simple way to trigger and inspect syncs.',
+    approach:
+      'Wrote a paginated API client as a generator, batch-loaded records into Lakebase with psycopg2 and SQLAlchemy, stored credentials in Databricks secret scopes, and exposed /healthz, /records, and /sync endpoints with Flask.',
+    impact:
+      'Provides a repeatable pattern for syncing external API data into Databricks-managed Postgres without hard-coded secrets.',
+    bullets: [
+      'Built batched sync of a paginated API dataset into Lakebase using psycopg2 and SQLAlchemy.',
+      'Kept API keys and database URLs out of code using Databricks secret scopes.',
+      'Exposed health, read, and sync endpoints through a Flask API deployed as a Databricks App.',
+    ],
+    tech: ['Python', 'Flask', 'Databricks', 'Lakebase', 'PostgreSQL', 'SQLAlchemy'],
+    category: 'Data Engineering',
+    featured: false,
+    links: [],
+    relatedSlugs: ['lakebase-ai-support-app', 'netflix-content-analytics'],
   },
   {
     slug: 'elderly-health-monitoring',
