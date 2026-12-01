@@ -21,7 +21,7 @@ export const siteMetadata = {
   // Drop a public-safe resume at public/resume.pdf and set this to '/resume.pdf' to show the Resume button.
   resumeUrl: '',
   // Drop a photo at public/avatar.jpg and set this to '/avatar.jpg' to replace the initials badge.
-  avatarUrl: '',
+  avatarUrl: '/avatar.jpg',
 };
 
 export const aboutParagraphs = [
